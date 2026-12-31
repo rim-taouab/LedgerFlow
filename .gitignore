@@ -1,0 +1,34 @@
+# --- Secrets & credentials (never commit) ---
+.env
+.env.*
+!.env.example
+*.p8
+*.pem
+*.key
+
+# --- Pipeline data (synthetic, regenerated) ---
+data/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- dbt ---
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+*.duckdb
+*.duckdb.wal
+
+# --- Editor / OS ---
+.DS_Store
+.idea/
+*.swp
+
+# --- VS Code "App Modernization" extension droppings (not part of this project) ---
+.github/modernize/

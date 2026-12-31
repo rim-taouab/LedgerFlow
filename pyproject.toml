@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=79"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ledgerflow"
+version = "0.1.0"
+description = "A real-time PostgreSQL change data capture platform"
+requires-python = ">=3.13"
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+# No importable package yet; source lives under ingestion/, dbt/, orchestration/.
+# Phase 1+ will add packages here as modules are created.
+[tool.setuptools]
+py-modules = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [
+    ".venv",
+    "data",
+    ".github/modernize",
+]
+
+[tool.ruff.lint]
+# pycodestyle (E), pyflakes (F), isort (I), pyupgrade (UP), flake8-bugbear (B).
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["ingestion", "orchestration"]
+python_files = ["test_*.py"]
+addopts = "-ra"
