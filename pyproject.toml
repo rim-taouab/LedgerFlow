@@ -18,6 +18,10 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.8",
 ]
+# dbt + DuckDB for the local warehouse transforms (Phase 4).
+dbt = [
+    "dbt-duckdb==1.12.0",
+]
 
 # The ingestion package is importable; postgres/ and debezium/ hold scripts and
 # tests that are run by path, not imported as packages.

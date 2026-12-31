@@ -1,0 +1,31 @@
+name: "ledgerflow"
+version: "1.0.0"
+profile: "ledgerflow"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+require-dbt-version: ">=1.12.0,<1.13.0"
+
+vars:
+  # Where the consumer lands CDC files (relative to the dbt working directory).
+  # Overridden in CI to point at the committed fixtures.
+  landing_dir: "data/landing"
+  # Relationship tests ignore parent rows that may still be in flight: a child
+  # newer than this many minutes is allowed to reference a not-yet-landed parent.
+  recency_grace_minutes: 60
+
+models:
+  ledgerflow:
+    raw:
+      +materialized: view
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: incremental
+    marts:
+      +materialized: table

@@ -1,0 +1,8 @@
+ledgerflow:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # DuckDB file lives under dbt/ (git-ignored). Relative to the dbt run cwd.
+      path: "{{ env_var('DUCKDB_PATH', 'dbt/ledgerflow.duckdb') }}"
+      threads: 4
