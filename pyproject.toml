@@ -9,6 +9,8 @@ description = "A real-time PostgreSQL change data capture platform"
 requires-python = ">=3.13"
 dependencies = [
     "psycopg[binary]==3.3.11",
+    "confluent-kafka==2.16.2",
+    "pydantic==2.14.4",
 ]
 
 [project.optional-dependencies]
@@ -17,10 +19,10 @@ dev = [
     "ruff==0.17.8",
 ]
 
-# No importable package yet; source lives under ingestion/, dbt/, orchestration/.
-# Phase 1+ will add packages here as modules are created.
+# The ingestion package is importable; postgres/ and debezium/ hold scripts and
+# tests that are run by path, not imported as packages.
 [tool.setuptools]
-py-modules = []
+packages = ["ingestion"]
 
 [tool.ruff]
 line-length = 100

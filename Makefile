@@ -56,6 +56,14 @@ connector: install ## Register/update the CDC role, topics and Debezium connecto
 	@set -a; [ -f .env ] && . ./.env; set +a; \
 		$(PY) debezium/setup.py
 
+consume: install ## Run the CDC consumer (landing + DLQ); Ctrl-C to stop
+	@set -a; [ -f .env ] && . ./.env; set +a; \
+		$(PY) -m ingestion.consumer
+
+replay: install ## Replay DLQ events to their original topic (ARGS passes flags)
+	@set -a; [ -f .env ] && . ./.env; set +a; \
+		$(PY) -m ingestion.replay_dlq $(ARGS)
+
 clean: ## Remove the venv and Python caches
 	rm -rf $(VENV) .pytest_cache .ruff_cache
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
