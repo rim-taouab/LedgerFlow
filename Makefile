@@ -8,6 +8,11 @@ RUFF   := $(VENV)/bin/ruff
 PYTEST := $(VENV)/bin/pytest
 
 .DEFAULT_GOAL := help
+COMPOSE := docker compose
+LANDING := data/landing
+# Extra args for the generator, e.g. `make generate ARGS="--duration 30 --rate 20"`
+ARGS :=
+
 .PHONY: help install lint test up down reset generate connector clean
 
 help: ## Show this help
@@ -31,18 +36,21 @@ lint: install ## Run ruff lint + format check
 test: install ## Run the test suite
 	$(PYTEST)
 
-# --- Platform lifecycle (implemented in Phase 1) -----------------------------
-up: ## Start the stack (Postgres, Redpanda, Connect) — Phase 1
-	@echo "not yet implemented — added in Phase 1 (docker compose up)"
+# --- Platform lifecycle ------------------------------------------------------
+up: ## Start the stack (building the Postgres image) and wait until healthy
+	$(COMPOSE) up -d --build --wait
 
-down: ## Stop the stack — Phase 1
-	@echo "not yet implemented — added in Phase 1 (docker compose down)"
+down: ## Stop the stack (keep volumes)
+	$(COMPOSE) down
 
-reset: ## Wipe Postgres, Redpanda, landing files and warehouse raw data — Phase 1
-	@echo "not yet implemented — added in Phase 1"
+reset: ## Wipe Postgres, Redpanda, landing files (and later the warehouse raw data)
+	$(COMPOSE) down -v --remove-orphans
+	rm -rf $(LANDING)/*
+	@echo "reset complete — volumes and landing files wiped"
 
-generate: ## Run the synthetic data generator — Phase 1
-	@echo "not yet implemented — added in Phase 1"
+generate: install ## Run the synthetic data generator (ARGS passes flags through)
+	@set -a; [ -f .env ] && . ./.env; set +a; \
+		$(PY) postgres/seed_generator.py $(ARGS)
 
 connector: ## Register/update the Debezium connector — Phase 2
 	@echo "not yet implemented — added in Phase 2"

@@ -1,0 +1,117 @@
+# LedgerFlow — Phase 1 source database + CDC infrastructure.
+# Image tags pinned to exact versions for reproducibility (verified on the
+# registries 2026-12-31). `make up` works with zero config via the defaults
+# below; override by creating a .env (see .env.example).
+
+name: ledgerflow
+
+services:
+  # --- Source database -------------------------------------------------------
+  postgres:
+    build:
+      context: ./postgres
+    image: ledgerflow-postgres:local
+    container_name: ledgerflow-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_app}
+      POSTGRES_DB: ${POSTGRES_DB:-shop}
+    command:
+      - postgres
+      # Logical decoding is required for Debezium (pgoutput).
+      - -c
+      - wal_level=logical
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      # Cap WAL the replication slot can pin, so an idle/stopped connector
+      # cannot fill the disk (roadmap #13). Combined with the Phase 2 heartbeat.
+      - -c
+      - max_slot_wal_keep_size=1024MB
+    # Host port defaults to 5433 to avoid clashing with a native Postgres on 5432.
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    # Postgres 18+ images store data in a major-version subdirectory; mount the
+    # volume at /var/lib/postgresql (not .../data). See docker-library/postgres#1259.
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app} -d ${POSTGRES_DB:-shop}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # --- Kafka-compatible broker ----------------------------------------------
+  redpanda:
+    image: redpandadata/redpanda:v26.3.2
+    container_name: ledgerflow-redpanda
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --node-id=0
+      - --kafka-addr=INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      - --advertise-kafka-addr=INTERNAL://redpanda:29092,EXTERNAL://localhost:9092
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=redpanda:33145
+      - --mode=dev-container
+    ports:
+      - "9092:9092"      # Kafka API (host clients: the Python consumer)
+      - "9644:9644"      # Admin API
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # --- Broker UI -------------------------------------------------------------
+  redpanda-console:
+    image: redpandadata/console:v3.15.0
+    container_name: ledgerflow-redpanda-console
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKERS: redpanda:29092
+      CONNECT_ENABLED: "true"
+      CONNECT_CLUSTERS_NAME: debezium
+      CONNECT_CLUSTERS_URL: http://connect:8083
+    ports:
+      - "8080:8080"
+
+  # --- Kafka Connect with Debezium ------------------------------------------
+  connect:
+    image: quay.io/debezium/connect:3.8.0.Final
+    container_name: ledgerflow-connect
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      BOOTSTRAP_SERVERS: redpanda:29092
+      GROUP_ID: ledgerflow-connect
+      CONFIG_STORAGE_TOPIC: _connect_configs
+      OFFSET_STORAGE_TOPIC: _connect_offsets
+      STATUS_STORAGE_TOPIC: _connect_statuses
+      CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      STATUS_STORAGE_REPLICATION_FACTOR: "1"
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+    ports:
+      - "8083:8083"      # Connect REST API
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/connectors || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  postgres_data:
+  redpanda_data:
