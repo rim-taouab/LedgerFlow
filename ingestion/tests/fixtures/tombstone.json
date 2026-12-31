@@ -1,0 +1,9 @@
+{
+  "topic": "cdc.public.customers",
+  "partition": 2,
+  "offset": 12,
+  "key": {
+    "customer_id": 32
+  },
+  "value": null
+}

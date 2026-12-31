@@ -1,0 +1,34 @@
+{
+  "name": "ledgerflow-postgres",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+
+    "plugin.name": "pgoutput",
+    "topic.prefix": "cdc",
+
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "${DEBEZIUM_PG_PASSWORD}",
+    "database.dbname": "shop",
+
+    "slot.name": "ledgerflow",
+    "publication.name": "dbz_ledgerflow",
+    "publication.autocreate.mode": "filtered",
+    "snapshot.mode": "initial",
+
+    "table.include.list": "public.customers,public.products,public.orders,public.order_items,public.payments,public.debezium_heartbeat",
+
+    "decimal.handling.mode": "string",
+    "tombstones.on.delete": "true",
+
+    "heartbeat.interval.ms": "10000",
+    "heartbeat.action.query": "UPDATE public.debezium_heartbeat SET beat_at = now() WHERE id = 1",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
+  }
+}

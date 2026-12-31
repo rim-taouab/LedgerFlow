@@ -52,8 +52,9 @@ generate: install ## Run the synthetic data generator (ARGS passes flags through
 	@set -a; [ -f .env ] && . ./.env; set +a; \
 		$(PY) postgres/seed_generator.py $(ARGS)
 
-connector: ## Register/update the Debezium connector — Phase 2
-	@echo "not yet implemented — added in Phase 2"
+connector: install ## Register/update the CDC role, topics and Debezium connector (idempotent)
+	@set -a; [ -f .env ] && . ./.env; set +a; \
+		$(PY) debezium/setup.py
 
 clean: ## Remove the venv and Python caches
 	rm -rf $(VENV) .pytest_cache .ruff_cache

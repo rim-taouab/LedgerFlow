@@ -1,0 +1,43 @@
+{
+  "topic": "cdc.public.orders",
+  "partition": 0,
+  "offset": 0,
+  "key": {
+    "order_id": 1
+  },
+  "value": {
+    "before": null,
+    "after": {
+      "order_id": 1,
+      "customer_id": 3,
+      "status": "cancelled",
+      "total_amount": "2288.66",
+      "currency": "GBP",
+      "created_at": "2026-12-31T10:29:30.009801Z",
+      "updated_at": "2026-12-31T10:29:30.725510Z"
+    },
+    "source": {
+      "version": "3.8.0.Final",
+      "connector": "postgresql",
+      "name": "cdc",
+      "ts_ms": 1798713907277,
+      "snapshot": "true",
+      "db": "shop",
+      "sequence": "[null,\"34662552\"]",
+      "ts_us": 1798713907277978,
+      "ts_ns": 1798713907277978000,
+      "schema": "public",
+      "table": "orders",
+      "txId": 1301,
+      "lsn": 34662552,
+      "xmin": null,
+      "origin": null,
+      "origin_lsn": null
+    },
+    "transaction": null,
+    "op": "r",
+    "ts_ms": 1798713907368,
+    "ts_us": 1798713907368315,
+    "ts_ns": 1798713907368315051
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "topic": "cdc.public.customers",
+  "partition": 2,
+  "offset": 9,
+  "key": {
+    "customer_id": 32
+  },
+  "value": {
+    "before": null,
+    "after": {
+      "customer_id": 32,
+      "email": "cdc-demo@example.com",
+      "country": "US",
+      "status": "active",
+      "created_at": "2026-12-31T10:46:40.327971Z",
+      "updated_at": "2026-12-31T10:46:40.327971Z"
+    },
+    "source": {
+      "version": "3.8.0.Final",
+      "connector": "postgresql",
+      "name": "cdc",
+      "ts_ms": 1798714000331,
+      "snapshot": "false",
+      "db": "shop",
+      "sequence": "[\"34678712\",\"34678816\"]",
+      "ts_us": 1798714000331042,
+      "ts_ns": 1798714000331042000,
+      "schema": "public",
+      "table": "customers",
+      "txId": 1312,
+      "lsn": 34678816,
+      "xmin": null,
+      "origin": null,
+      "origin_lsn": null
+    },
+    "transaction": null,
+    "op": "c",
+    "ts_ms": 1798714000423,
+    "ts_us": 1798714000423352,
+    "ts_ns": 1798714000423352760
+  }
+}

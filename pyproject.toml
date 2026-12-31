@@ -36,6 +36,6 @@ extend-exclude = [
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
-testpaths = ["ingestion", "orchestration", "postgres"]
+testpaths = ["ingestion", "orchestration", "postgres", "debezium"]
 python_files = ["test_*.py"]
 addopts = "-ra"
